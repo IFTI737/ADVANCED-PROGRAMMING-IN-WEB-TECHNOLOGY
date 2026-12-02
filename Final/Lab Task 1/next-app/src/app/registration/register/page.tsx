@@ -1,7 +1,7 @@
 "use client"; // the Register page will need useState and onClick, so it is a Client Component
 
 // 4. REGISTER  →  URL: /registration/register
-// STEP 7: page + state + 2 components that only SHOW data (no buttons yet)
+// STEP 8: Take button + message line, rule 1 only (no duplicate course)
 import { useState } from "react";
 import {
   student,
@@ -11,14 +11,25 @@ import {
   type Course,
 } from "@/app/registration/data";
 
-// COMPONENT 1: one offered course (one line)
-function CourseRow({ course }: { course: Course }) {
+type Message = { text: string; ok: boolean };
+
+// COMPONENT 1: one offered course (one line) with a Take button
+function CourseRow({
+  course,
+  onTake,
+}: {
+  course: Course;
+  onTake: (code: string) => void;
+}) {
   return (
     <p>
       {course.code} - {course.name} | {course.credits} cr | Prerequisite:{" "}
       {course.prereq.length === 0 ? "None" : course.prereq.join(", ")} | Seats:{" "}
       {course.enrolled} / {MAX_SEATS}{" "}
-      {course.enrolled >= MAX_SEATS ? "FULL" : `(${MAX_SEATS - course.enrolled} seats left)`}
+      {course.enrolled >= MAX_SEATS ? "FULL" : `(${MAX_SEATS - course.enrolled} seats left)`}{" "}
+      <button onClick={() => onTake(course.code)} className="rounded border px-3">
+        Take
+      </button>
     </p>
   );
 }
@@ -50,10 +61,30 @@ function RegisteredList({
 // THE PAGE
 export default function RegisterPage() {
   // STATE: courses (with the live enrolled number) and the registered courses
-  const [courses] = useState<Course[]>(initialCourses);
-  const [registered] = useState<Course[]>([]);
+  const [courses, setCourses] = useState<Course[]>(initialCourses);
+  const [registered, setRegistered] = useState<Course[]>([]);
+  const [message, setMessage] = useState<Message | null>(null);
 
   const totalCredits = registered.reduce((sum, c) => sum + c.credits, 0);
+
+  // TAKE: for now only rule 1 (more rules come in the next steps)
+  function takeCourse(code: string) {
+    const course = courses.find((c) => c.code === code);
+    if (!course) return;
+
+    // Rule 1: no duplicate
+    if (registered.some((r) => r.code === code)) {
+      setMessage({ text: `You have already taken ${code}.`, ok: false });
+      return;
+    }
+
+    // Rule passed: new arrays only (no push)
+    setRegistered([...registered, course]);
+    setCourses(
+      courses.map((c) => (c.code === code ? { ...c, enrolled: c.enrolled + 1 } : c)),
+    );
+    setMessage({ text: `${code} registered successfully.`, ok: true });
+  }
 
   return (
     <div>
@@ -61,6 +92,11 @@ export default function RegisterPage() {
       <p>
         {student.name} ({student.id})
       </p>
+
+      {/* MESSAGE: only the latest one; green for success, red for error */}
+      {message && (
+        <p className={message.ok ? "text-green-600" : "text-red-600"}>{message.text}</p>
+      )}
       <hr />
 
       <RegisteredList registered={registered} totalCredits={totalCredits} />
@@ -68,7 +104,7 @@ export default function RegisterPage() {
 
       <h2 className="text-xl font-bold">Offered courses</h2>
       {courses.map((c) => (
-        <CourseRow key={c.code} course={c} />
+        <CourseRow key={c.code} course={c} onTake={takeCourse} />
       ))}
     </div>
   );
