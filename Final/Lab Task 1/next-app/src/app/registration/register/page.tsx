@@ -1,7 +1,7 @@
 "use client"; // the Register page will need useState and onClick, so it is a Client Component
 
 // 4. REGISTER  →  URL: /registration/register
-// STEP 9: add rule 2 (prerequisite must be completed)
+// STEP 10: add rule 3 (seat limit)
 import { useState } from "react";
 import {
   student,
@@ -67,7 +67,7 @@ export default function RegisterPage() {
 
   const totalCredits = registered.reduce((sum, c) => sum + c.credits, 0);
 
-  // TAKE: for now rules 1 and 2 (more rules come in the next steps)
+  // TAKE: for now rules 1, 2 and 3 (rule 4 comes in the next step)
   function takeCourse(code: string) {
     const course = courses.find((c) => c.code === code);
     if (!course) return;
@@ -85,6 +85,12 @@ export default function RegisterPage() {
         text: `Cannot take ${code}. Prerequisite not completed: ${missing}.`,
         ok: false,
       });
+      return;
+    }
+
+    // Rule 3: seat limit
+    if (course.enrolled >= MAX_SEATS) {
+      setMessage({ text: `${code} is FULL (${MAX_SEATS}/${MAX_SEATS}).`, ok: false });
       return;
     }
 
