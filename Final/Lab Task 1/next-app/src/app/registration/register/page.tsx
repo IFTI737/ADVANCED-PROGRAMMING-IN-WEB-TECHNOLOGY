@@ -1,7 +1,7 @@
 "use client"; // the Register page will need useState and onClick, so it is a Client Component
 
 // 4. REGISTER  →  URL: /registration/register
-// STEP 10: add rule 3 (seat limit)
+// STEP 11: add rule 4 (credit limit)
 import { useState } from "react";
 import {
   student,
@@ -67,7 +67,7 @@ export default function RegisterPage() {
 
   const totalCredits = registered.reduce((sum, c) => sum + c.credits, 0);
 
-  // TAKE: for now rules 1, 2 and 3 (rule 4 comes in the next step)
+  // TAKE: the 4 checks, in order: duplicate → prerequisite → seat → credit
   function takeCourse(code: string) {
     const course = courses.find((c) => c.code === code);
     if (!course) return;
@@ -94,7 +94,16 @@ export default function RegisterPage() {
       return;
     }
 
-    // Rules passed: new arrays only (no push)
+    // Rule 4: credit limit
+    if (totalCredits + course.credits > MAX_CREDITS) {
+      setMessage({
+        text: `Cannot take ${code}. Credit limit is ${MAX_CREDITS} (you have ${totalCredits} cr).`,
+        ok: false,
+      });
+      return;
+    }
+
+    // All rules passed: new arrays only (no push)
     setRegistered([...registered, course]);
     setCourses(
       courses.map((c) => (c.code === code ? { ...c, enrolled: c.enrolled + 1 } : c)),
