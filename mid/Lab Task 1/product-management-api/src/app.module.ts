@@ -6,6 +6,7 @@ import { AppService } from "@/src/app.service";
 import global_config from "@/config/global_config";
 import { BullModule } from "@nestjs/bull";
 import { ProductModule } from "./modules/product/product.module";
+import { UserModule } from "./modules/user/user.module";
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { ProductModule } from "./modules/product/product.module";
       load: [global_config],
     }),
     ProductModule,
+    UserModule,
   ],
   controllers: [AppController],
   providers: [AppService],

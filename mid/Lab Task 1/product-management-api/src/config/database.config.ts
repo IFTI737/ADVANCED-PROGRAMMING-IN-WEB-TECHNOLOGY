@@ -5,6 +5,8 @@ import {
 } from "typeorm";
 import { camelCase, snakeCase } from "typeorm/util/StringUtils";
 import { Product } from "@/modules/product/entities/product.entity";
+import { User } from "@/modules/user/entities/user.entity";
+import { CreateUserTable1793000000001 } from "@/database/migrations/1793000000001-create-user-table";
 import { CreateProductTable1793000000000 } from "@/database/migrations/1793000000000-create-product-table";
 import * as dotenv from "dotenv";
 dotenv.config();
@@ -88,9 +90,9 @@ export const dataSourceOptions: DataSourceOptions = {
   // Listed explicitly (instead of a file-search pattern) so it works on every
   // computer, even when the folder path has characters like [ ] or backslashes.
   // When you add a new module, add its entity and migration here too.
-  entities: [Product],
+  entities: [Product, User],
   namingStrategy: new SnakeNamingStrategy(),
-  migrations: [CreateProductTable1793000000000],
+  migrations: [CreateProductTable1793000000000, CreateUserTable1793000000001],
   logging: process.env.NODE_DB_ENV
     ? process.env.NODE_DB_ENV == "development"
       ? false

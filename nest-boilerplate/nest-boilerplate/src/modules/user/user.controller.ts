@@ -21,6 +21,10 @@ export class UserController {
         return await this.userService.creatUser(dto);
     }
 
+
+
+
+
     @Patch(":id") 
     async updateUser(@Param('id') id : string, @Body() dto : updateUserDto)
     {
