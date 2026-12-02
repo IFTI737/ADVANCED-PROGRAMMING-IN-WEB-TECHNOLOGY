@@ -1,7 +1,7 @@
 "use client"; // the Register page will need useState and onClick, so it is a Client Component
 
 // 4. REGISTER  →  URL: /registration/register
-// STEP 11: add rule 4 (credit limit)
+// STEP 12: Drop button (remove the course and give the seat back)
 import { useState } from "react";
 import {
   student,
@@ -38,9 +38,11 @@ function CourseRow({
 function RegisteredList({
   registered,
   totalCredits,
+  onDrop,
 }: {
   registered: Course[];
   totalCredits: number;
+  onDrop: (code: string) => void;
 }) {
   return (
     <div>
@@ -51,7 +53,10 @@ function RegisteredList({
       {registered.length === 0 && <p>No courses registered yet.</p>}
       {registered.map((c) => (
         <p key={c.code}>
-          {c.code} - {c.name} ({c.credits} cr)
+          {c.code} - {c.name} ({c.credits} cr){" "}
+          <button onClick={() => onDrop(c.code)} className="rounded border px-3">
+            Drop
+          </button>
         </p>
       ))}
     </div>
@@ -111,6 +116,15 @@ export default function RegisterPage() {
     setMessage({ text: `${code} registered successfully.`, ok: true });
   }
 
+  // DROP: remove the course and give the seat back
+  function dropCourse(code: string) {
+    setRegistered(registered.filter((r) => r.code !== code));
+    setCourses(
+      courses.map((c) => (c.code === code ? { ...c, enrolled: c.enrolled - 1 } : c)),
+    );
+    setMessage({ text: `${code} dropped.`, ok: true });
+  }
+
   return (
     <div>
       <h1 className="text-2xl font-bold">Register Courses</h1>
@@ -124,7 +138,11 @@ export default function RegisterPage() {
       )}
       <hr />
 
-      <RegisteredList registered={registered} totalCredits={totalCredits} />
+      <RegisteredList
+        registered={registered}
+        totalCredits={totalCredits}
+        onDrop={dropCourse}
+      />
       <hr />
 
       <h2 className="text-xl font-bold">Offered courses</h2>
