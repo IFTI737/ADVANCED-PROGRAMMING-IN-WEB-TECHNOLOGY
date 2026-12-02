@@ -1,7 +1,7 @@
 "use client"; // the Register page will need useState and onClick, so it is a Client Component
 
 // 4. REGISTER  →  URL: /registration/register
-// STEP 8: Take button + message line, rule 1 only (no duplicate course)
+// STEP 9: add rule 2 (prerequisite must be completed)
 import { useState } from "react";
 import {
   student,
@@ -67,7 +67,7 @@ export default function RegisterPage() {
 
   const totalCredits = registered.reduce((sum, c) => sum + c.credits, 0);
 
-  // TAKE: for now only rule 1 (more rules come in the next steps)
+  // TAKE: for now rules 1 and 2 (more rules come in the next steps)
   function takeCourse(code: string) {
     const course = courses.find((c) => c.code === code);
     if (!course) return;
@@ -78,7 +78,17 @@ export default function RegisterPage() {
       return;
     }
 
-    // Rule passed: new arrays only (no push)
+    // Rule 2: every prerequisite must be completed
+    if (!course.prereq.every((p) => student.completed.includes(p))) {
+      const missing = course.prereq.find((p) => !student.completed.includes(p));
+      setMessage({
+        text: `Cannot take ${code}. Prerequisite not completed: ${missing}.`,
+        ok: false,
+      });
+      return;
+    }
+
+    // Rules passed: new arrays only (no push)
     setRegistered([...registered, course]);
     setCourses(
       courses.map((c) => (c.code === code ? { ...c, enrolled: c.enrolled + 1 } : c)),
